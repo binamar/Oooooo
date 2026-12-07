@@ -1,0 +1,60 @@
+services:
+  tor:
+    build:
+      context: .
+      dockerfile: tor.Dockerfile
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 9050 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - robin_net
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      TOR_HOST: tor
+      TOR_PORT: "9050"
+      ROBIN_INVESTIGATIONS_DIR: /app/investigations
+    depends_on:
+      tor:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - robin_investigations:/app/investigations
+    networks:
+      - robin_net
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    profiles: ["caddy"]
+    env_file:
+      - .env
+    depends_on:
+      - api
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - robin_net
+
+volumes:
+  robin_investigations:
+  caddy_data:
+  caddy_config:
+
+networks:
+  robin_net:

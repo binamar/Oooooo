@@ -1,0 +1,6 @@
+{
+  "name": "Robin OSINT Mobile & Server",
+  "description": "FastAPI + Tor server wrapper and Flutter Android thin client for Robin dark web OSINT.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
